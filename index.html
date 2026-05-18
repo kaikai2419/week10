@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>First Minute Lab | 第一分鐘實驗室</title>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:      oklch(98.5% 0.008 85);
+      --surface: oklch(100% 0 0);
+      --fg:      oklch(18% 0.015 250);
+      --muted:   oklch(55% 0.015 250);
+      --border:  oklch(93% 0.01 250);
+      --accent:  oklch(58% 0.16 250);
+      --danger:  oklch(62% 0.18 25);
+      
+      --font-display: 'Inter', -apple-system, system-ui, sans-serif;
+      --font-body:    'Inter', -apple-system, system-ui, sans-serif;
+      --font-mono:    'JetBrains Mono', monospace;
+
+      --container-width: 900px;
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-body);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: var(--font-display);
+      font-weight: 600;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .container {
+      max-width: var(--container-width);
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+
+    header {
+      padding: 32px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand h1 { font-size: 16px; margin-bottom: 2px; }
+    .brand span { font-size: 10px; color: var(--muted); }
+
+    .hero {
+      padding: 100px 0 80px;
+      text-align: center;
+    }
+    .hero h2 {
+      font-size: 42px;
+      margin-bottom: 16px;
+      color: var(--fg);
+    }
+    .hero p {
+      font-size: 18px;
+      color: var(--muted);
+      max-width: 500px;
+      margin: 0 auto 64px;
+    }
+
+    .graph-outer {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 4px 24px oklch(0% 0 0 / 2%);
+      margin-bottom: 24px;
+    }
+    .graph-container {
+      position: relative;
+      width: 100%;
+      height: 320px;
+      overflow: hidden;
+    }
+    .graph-svg {
+      width: 100%;
+      height: 100%;
+    }
+    .grid-line { stroke: var(--border); stroke-width: 0.5; }
+    .curve { stroke: var(--accent); stroke-width: 2; fill: none; stroke-linecap: round; }
+    .annotation { font-family: var(--font-mono); font-size: 10px; fill: var(--muted); }
+    .break-point { stroke: var(--danger); stroke-width: 1.5; stroke-dasharray: 4 2; }
+    .danger-text { fill: var(--danger); font-weight: 600; }
+
+    section {
+      padding: 120px 0;
+      border-top: 1px solid var(--border);
+    }
+    .section-label {
+      color: var(--accent);
+      margin-bottom: 32px;
+      display: block;
+    }
+    .story-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 80px;
+    }
+    .story-content h3 {
+      font-size: 28px;
+      margin-bottom: 24px;
+      line-height: 1.3;
+    }
+    .story-content p { color: var(--muted); }
+
+    .why-me-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 40px;
+    }
+    .why-card {
+      padding: 32px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+    .why-card h4 { font-size: 18px; margin-bottom: 12px; }
+    .why-card p { font-size: 14px; color: var(--muted); }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+    .service-card {
+      background: var(--surface);
+      padding: 40px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      transition: border-color 0.2s;
+    }
+    .service-card:hover { border-color: var(--accent); }
+    .service-icon {
+      width: 32px;
+      height: 32px;
+      stroke: var(--accent);
+      stroke-width: 1.5;
+      fill: none;
+    }
+    .service-card h4 { font-size: 18px; }
+    .service-card p { font-size: 14px; color: var(--muted); }
+
+    .form-section { background: var(--surface); }
+    .form-container { max-width: 500px; margin: 0 auto; }
+    .form-group { margin-bottom: 24px; }
+    .form-group label { display: block; font-size: 12px; margin-bottom: 8px; font-weight: 500; color: var(--fg); }
+    .form-group input, .form-group textarea {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-family: var(--font-body);
+      font-size: 14px;
+      outline: none;
+      border-radius: 6px;
+      transition: border-color 0.2s;
+    }
+    .form-group input:focus, .form-group textarea:focus { border-color: var(--accent); }
+    .submit-btn {
+      width: 100%;
+      padding: 14px;
+      background: var(--fg);
+      color: var(--bg);
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: opacity 0.2s;
+    }
+    .submit-btn:hover { opacity: 0.9; }
+
+    .success-overlay { text-align: center; padding: 40px 0; }
+    .success-status { color: var(--accent); margin-bottom: 16px; display: block; }
+
+    footer {
+      padding: 48px 0;
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 768px) {
+      .story-grid, .why-me-grid, .services-grid { grid-template-columns: 1fr; }
+      .container { padding: 0 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    const IconDiagnostic = () => (
+      <svg className="service-icon" viewBox="0 0 24 24">
+        <path d="M12 2v20M2 12h20M7 7l10 10M7 17L17 7" strokeLinecap="round" />
+        <circle cx="12" cy="12" r="10" />
+      </svg>
+    );
+
+    const IconArchitecture = () => (
+      <svg className="service-icon" viewBox="0 0 24 24">
+        <path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z" />
+        <path d="M10 6.5h4M10 17.5h4M6.5 10v4M17.5 10v4" />
+      </svg>
+    );
+
+    const IconSafety = () => (
+      <svg className="service-icon" viewBox="0 0 24 24">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        <path d="M9 12l2 2 4-4" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+
+    const IconScale = () => (
+      <svg className="service-icon" viewBox="0 0 24 24">
+        <path d="M21 21H3V3" />
+        <path d="M7 14l3-3 4 4 5-5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+
+    const Header = () => (
+      <header>
+        <div className="container nav-content">
+          <div className="brand">
+            <h1 className="mono">First Minute Lab</h1>
+            <span className="mono">Interaction Clinical Unit</span>
+          </div>
+          <div className="mono" style={{fontSize: '10px', opacity: 0.6}}>TPE_LAB_v1.0</div>
+        </div>
+      </header>
+    );
+
+    const Hero = () => (
+      <div className="hero">
+        <div className="container">
+          <h2>第一分鐘實驗室</h2>
+          <p>“We make users reach their second question.”</p>
+          
+          <div className="graph-outer">
+            <div className="graph-container">
+              <svg className="graph-svg" viewBox="0 0 1000 320" preserveAspectRatio="none">
+                {[...Array(11)].map((_, i) => <line key={i} x1={i * 100} y1="0" x2={i * 100} y2="320" className="grid-line" />)}
+                {[...Array(5)].map((_, i) => <line key={i} x1="0" y1={i * 80} x2="1000" y2={i * 80} className="grid-line" />)}
+                <path d="M 0 60 Q 300 80 420 160 L 430 300" className="curve" />
+                <path d="M 430 300 L 1000 315" className="curve" style={{stroke: 'var(--muted)', strokeDasharray: '4 4'}} />
+                <line x1="420" y1="0" x2="420" y2="320" className="break-point" />
+                <text x="435" y="40" className="annotation danger-text">HESITATION POINT [42s]</text>
+                <text x="10" y="50" className="annotation">USER COURAGE INDEX</text>
+                <text x="10" y="310" className="annotation">INTERACTION ELAPSED (SEC)</text>
+                <circle cx="420" cy="160" r="3" fill="var(--danger)" />
+              </svg>
+            </div>
+          </div>
+          <div className="mono" style={{color: 'var(--muted)', fontSize: '10px'}}>FIGURE 01: Irreversible decay of intent.</div>
+        </div>
+      </div>
+    );
+
+    const Story = () => (
+      <section>
+        <div className="container">
+          <span className="section-label mono">01 // The Thesis</span>
+          <div className="story-grid">
+            <div className="story-content">
+              <h3>工程能力的裸露，<br/>是 AI 產品流失的起點。</h3>
+              <p>在 AI 爆發的時代，大量團隊誤以為輸入框越自由產品就越好。事實是：普通使用者面對智能時，正承受著劇烈的認知負荷與不安全感。</p>
+            </div>
+            <div>
+              <p>我們跳脫傳統外包與 UI 美化，站在技術與人類感受的中間。我們深信未來最有價值的不是模型參數，而是最懂怎麼讓人與 AI 合作的人。</p>
+              <p style={{marginTop: '24px', fontStyle: 'italic', color: 'var(--fg)'}}>「流失的不是用戶，而是他們的勇氣。」</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+
+    const WhyMe = () => (
+      <section>
+        <div className="container">
+          <span className="section-label mono">02 // Why First Minute</span>
+          <div className="why-me-grid">
+            <div className="why-card">
+              <h4 className="mono">看見放棄的超能力</h4>
+              <p>我們不只看數據指標，更能精準診斷出使用者心理「關閉視窗」的那一秒。從認知負擔的角度揭露產品的真實死因。</p>
+            </div>
+            <div className="why-card">
+              <h4 className="mono">技術與心理的轉譯</h4>
+              <p>具備資工與 HCI 雙重背景，我們能與工程師討論 API 節奏，也能與設計師討論心理安全，打造真正的「人機共讀」。</p>
+            </div>
+            <div className="why-card">
+              <h4 className="mono">專注第一分鐘</h4>
+              <p>不涉及繁瑣的後續開發，我們只專注在「建立關係」的第一分鐘。這是一場關於「信任感」的高精密外科手術。</p>
+            </div>
+            <div className="why-card">
+              <h4 className="mono">拒絕工程師思維</h4>
+              <p>我們協助團隊跨越「功能堆疊」的陷阱，從「功能驅動」轉向「認知引導」，確保強大的模型能力不被高門檻埋沒。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+
+    const Services = () => (
+      <section>
+        <div className="container">
+          <span className="section-label mono">03 // Protocols</span>
+          <div className="services-grid">
+            <div className="service-card">
+              <IconDiagnostic />
+              <div>
+                <h4>首分鐘互動診斷</h4>
+                <p>逐秒行為地圖，標記焦慮與斷線點，找出您的「勇氣下降曲線」。</p>
+              </div>
+            </div>
+            <div className="service-card">
+              <IconArchitecture />
+              <div>
+                <h4>AI 互動重設</h4>
+                <p>重構開場引導與回應節奏，提高使用者說出第二句話的機率。</p>
+              </div>
+            </div>
+            <div className="service-card">
+              <IconSafety />
+              <div>
+                <h4>心理安全層設計</h4>
+                <p>打造不確定性管理系統，引導用戶從低風險提問走向高價值決策。</p>
+              </div>
+            </div>
+            <div className="service-card">
+              <IconScale />
+              <div>
+                <h4>首分鐘穩定性分析</h4>
+                <p>針對高頻流失環節進行壓力測試，確保模型更新不影響互動穩定性。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+
+    const RegistrationForm = () => {
+      const [submitted, setSubmitted] = useState(false);
+      const handleSubmit = (e) => { e.preventDefault(); setSubmitted(true); };
+
+      if (submitted) {
+        return (
+          <div className="success-overlay">
+            <span className="success-status mono">SIGNAL RECEIVED</span>
+            <h3>已接收您的產品信號</h3>
+            <p style={{color: 'var(--muted)', fontSize: '14px', marginTop: '12px'}}>
+              認知外科醫生將在 24 小時內與您聯繫。<br/>正在準備您的穩定性分析報告...
+            </p>
+          </div>
+        );
+      }
+
+      return (
+        <div className="form-container">
+          <form onSubmit={handleSubmit}>
+            <div className="form-group">
+              <label className="mono">Name / 姓名</label>
+              <input type="text" required placeholder="創辦人或產品負責人" />
+            </div>
+            <div className="form-group">
+              <label className="mono">Email / 電子郵件</label>
+              <input type="email" required placeholder="name@company.ai" />
+            </div>
+            <div className="form-group">
+              <label className="mono">Message / 留言</label>
+              <textarea rows="4" required placeholder="請簡單描述您的產品與面臨的留存挑戰..."></textarea>
+            </div>
+            <button type="submit" className="submit-btn mono">Request Diagnostic</button>
+          </form>
+        </div>
+      );
+    };
+
+    const App = () => (
+      <div className="app-layout">
+        <Header />
+        <main>
+          <Hero />
+          <Story />
+          <WhyMe />
+          <Services />
+          <section className="form-section">
+            <div className="container">
+              <span className="section-label mono">04 // Intake</span>
+              <RegistrationForm />
+            </div>
+          </section>
+        </main>
+        <footer>
+          <div className="container">
+            <p className="mono">© 2026 First Minute Lab // Clinical Intelligence.</p>
+          </div>
+        </footer>
+      </div>
+    );
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
